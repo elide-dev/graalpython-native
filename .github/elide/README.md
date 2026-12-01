@@ -5,6 +5,15 @@ the fork adds to CI is in this folder and in workflow files named `elide-*.yml`.
 workflows from `.github/workflows`, so the workflow files cannot live here. The package benchmarks
 live with GraalPy's other benchmarks, in a folder of their own (see "Package benchmarks").
 
+This repository is the prototype of a fully native (C) object structure. Its CI and benchmarks are
+those of [elide-dev/graalpython](https://github.com/elide-dev/graalpython), without that fork's
+performance changes, so that a run here can be set against a run there: same driver, same rows, same
+benchmark host. The two repositories are separate projects on CodSpeed, so that comparison is made
+from the `walltime-summary.json` of the two runs, and it only shows the prototype's effect when both
+runs are on the same upstream `master`. A change to the benchmarks or to the workflows has to be made
+in both repositories to keep the rows comparable. The option sets of `codspeed-diagnose.txt` that
+need that fork's performance changes are left out here.
+
 The fork does not edit upstream's files, so merging from upstream cannot conflict with its CI. The
 one exception is listed at the end.
 
@@ -45,7 +54,7 @@ work on GitHub. The comments in the workflow say why.
 
 `elide-codspeed.yml` measures the wall time of GraalPy's C API micro benchmarks, its pure Python
 meso benchmarks and benchmarks of real packages on a native standalone and reports it to CodSpeed
-(https://app.codspeed.io/elide-dev/graalpython). It runs on pushes to `develop` and `elide-*.x`,
+(https://app.codspeed.io/elide-dev/graalpython-native). It runs on pushes to `develop` and `elide-*.x`,
 and on pull requests that carry the label `perf:bench`. `codspeed-bench` is the driver that runs
 the benchmarks and writes the results.
 

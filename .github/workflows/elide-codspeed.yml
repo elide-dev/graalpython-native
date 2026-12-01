@@ -1,7 +1,7 @@
 name: CodSpeed benchmarks
 # Steady-state wall time of the C API micro benchmarks, the pure Python meso benchmarks and
 # benchmarks of real packages (pydantic, orjson, pandas, numpy, lxml) on a native standalone,
-# reported to CodSpeed (https://app.codspeed.io/elide-dev/graalpython). Also some meso benchmarks
+# reported to CodSpeed (https://app.codspeed.io/elide-dev/graalpython-native). Also some meso benchmarks
 # without the JIT compiler (interp), the start-up of fresh processes (startup) and the peak RSS of
 # fresh processes (memory), which CodSpeed shows as a time, 1 ms per MiB. The run's summary page has
 # the peak RSS of every benchmark.
