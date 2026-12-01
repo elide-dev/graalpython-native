@@ -22,7 +22,7 @@ one exception is listed at the end.
 | Branch | What it is |
 |---|---|
 | `master` | A copy of upstream's `master`. Nothing is merged into it; it only moves forward to upstream's commits. |
-| `elide-infra-base` | `master` with the fork's CI and benchmarks and nothing else: upstream's GraalPy, measured like `develop`. The baseline that `develop` is compared with. |
+| `elide-infra-base` | `master` with the fork's CI and benchmarks and nothing else: upstream's GraalPy. Pushes to it are not tested or measured; a manual run of `elide-codspeed.yml` on it (`gh workflow run elide-codspeed.yml --ref elide-infra-base`) gives the baseline that `develop` is compared with. |
 | `develop` | The fork's main branch and the repository's default branch, on top of `elide-infra-base`. Pull requests are merged here. |
 | `elide-*.x` | The fork's release branches, each on top of one upstream release. |
 
@@ -40,7 +40,7 @@ what the prototype changed.
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `elide-ci.yml` | pull requests that are not drafts, pushes to `develop`, `elide-infra-base` and `elide-*.x` | Upstream's tests of the native standalone, on Linux amd64 |
+| `elide-ci.yml` | pull requests that are not drafts, pushes to `develop` and `elide-*.x` | Upstream's tests of the native standalone, on Linux amd64 |
 
 The jobs are upstream's, read from `ci.jsonnet`. The selection is `ci-jobs.txt`. To run another
 upstream job, add a line there. `ci-plan` turns the file into the job filter and fails when a line
@@ -59,7 +59,7 @@ work on GitHub. The comments in the workflow say why.
 
 `elide-codspeed.yml` measures the wall time of GraalPy's C API micro benchmarks, its pure Python
 meso benchmarks and benchmarks of real packages on a native standalone and reports it to CodSpeed
-(https://app.codspeed.io/elide-dev/graalpython-native). It runs on pushes to `develop`, `elide-infra-base` and `elide-*.x`,
+(https://app.codspeed.io/elide-dev/graalpython-native). It runs on pushes to `develop` and `elide-*.x`,
 and on pull requests that carry the label `perf:bench`. `codspeed-bench` is the driver that runs
 the benchmarks and writes the results.
 

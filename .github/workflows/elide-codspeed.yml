@@ -37,7 +37,7 @@ name: CodSpeed benchmarks
 # comparison; a CPython run is refused on the branches whose history CodSpeed keeps.
 on:
   push:
-    branches: [develop, elide-infra-base, 'elide-*.x']
+    branches: [develop, 'elide-*.x']
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
