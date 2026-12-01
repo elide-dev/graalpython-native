@@ -37,7 +37,7 @@ name: CodSpeed benchmarks
 # comparison; a CPython run is refused on the branches whose history CodSpeed keeps.
 on:
   push:
-    branches: [develop, 'elide-*.x']
+    branches: [develop, elide-infra-base, 'elide-*.x']
   pull_request:
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
@@ -59,7 +59,7 @@ on:
         type: string
         default: '30'
       interpreter:
-        description: 'graalpy, or cpython for a baseline run (refused on develop and elide-*.x); empty: DEFAULT_INTERPRETER'
+        description: 'graalpy, or cpython for a baseline run (refused on develop, elide-infra-base and elide-*.x); empty: DEFAULT_INTERPRETER'
         type: string
         default: ''
 
@@ -103,6 +103,7 @@ jobs:
             cpython)
               # CodSpeed would take CPython's times as the history of the branch.
               if [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_REF" = refs/heads/develop ] ||
+                 [ "$GITHUB_REF" = refs/heads/elide-infra-base ] ||
                  [[ "$GITHUB_REF" == refs/heads/elide-*.x ]]; then
                 echo "::error::interpreter cpython is refused on $GITHUB_REF ($GITHUB_EVENT_NAME)"
                 exit 1

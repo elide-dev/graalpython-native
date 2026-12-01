@@ -22,20 +22,25 @@ one exception is listed at the end.
 | Branch | What it is |
 |---|---|
 | `master` | A copy of upstream's `master`. Nothing is merged into it; it only moves forward to upstream's commits. |
-| `develop` | The fork's main branch and the repository's default branch. Pull requests are merged here. |
+| `elide-infra-base` | `master` with the fork's CI and benchmarks and nothing else: upstream's GraalPy, measured like `develop`. The baseline that `develop` is compared with. |
+| `develop` | The fork's main branch and the repository's default branch, on top of `elide-infra-base`. Pull requests are merged here. |
 | `elide-*.x` | The fork's release branches, each on top of one upstream release. |
 
-Upstream's changes reach `develop` through a pull request that merges `master` into it. Merge that
-pull request with a merge commit, never squashed or rebased: a squash drops the link to upstream's
-history, and every later merge would conflict with it.
+Upstream's changes go to `elide-infra-base` first, through a pull request that merges `master` into
+it, and from there to `develop`, through a pull request that merges `elide-infra-base` into it. So do
+changes to the CI and to the benchmarks: they are made on `elide-infra-base` and merged into `develop`,
+never the other way round, so that both branches measure the same rows on the same upstream. Merge
+these pull requests with a merge commit, never squashed or rebased: a squash drops the link to the
+merged history, and every later merge would conflict with it.
 
-`git diff master develop` shows what the fork changed.
+`git diff master elide-infra-base` shows the CI and the benchmarks, `git diff elide-infra-base develop`
+what the prototype changed.
 
 ## Workflows
 
 | Workflow | Runs on | What it does |
 |---|---|---|
-| `elide-ci.yml` | pull requests that are not drafts, pushes to `develop` and `elide-*.x` | Upstream's tests of the native standalone, on Linux amd64 |
+| `elide-ci.yml` | pull requests that are not drafts, pushes to `develop`, `elide-infra-base` and `elide-*.x` | Upstream's tests of the native standalone, on Linux amd64 |
 
 The jobs are upstream's, read from `ci.jsonnet`. The selection is `ci-jobs.txt`. To run another
 upstream job, add a line there. `ci-plan` turns the file into the job filter and fails when a line
@@ -54,7 +59,7 @@ work on GitHub. The comments in the workflow say why.
 
 `elide-codspeed.yml` measures the wall time of GraalPy's C API micro benchmarks, its pure Python
 meso benchmarks and benchmarks of real packages on a native standalone and reports it to CodSpeed
-(https://app.codspeed.io/elide-dev/graalpython-native). It runs on pushes to `develop` and `elide-*.x`,
+(https://app.codspeed.io/elide-dev/graalpython-native). It runs on pushes to `develop`, `elide-infra-base` and `elide-*.x`,
 and on pull requests that carry the label `perf:bench`. `codspeed-bench` is the driver that runs
 the benchmarks and writes the results.
 
@@ -264,8 +269,8 @@ row of `develop` (GraalPy) is set against the same row on CPython.
 `DEFAULT_INTERPRETER` at the top of `elide-codspeed.yml` is `graalpy`. The never-merged pull request
 "CPython baseline for CodSpeed (do not merge)", branch `bench/cpython`, sets it to `cpython` and
 carries the label `perf:bench`; it is refreshed by rebasing it onto `develop`. A manual run takes
-`-f interpreter=cpython`. The job `config` refuses `cpython` on pushes and on `develop` and
-`elide-*.x`, whose history CodSpeed keeps, and with `diagnose`.
+`-f interpreter=cpython`. The job `config` refuses `cpython` on pushes and on `develop`,
+`elide-infra-base` and `elide-*.x`, whose history CodSpeed keeps, and with `diagnose`.
 
 With `cpython` the workflow does not build GraalPy or the wheels. Instead the job `cpython` installs
 CPython with uv (the version pinned in the workflow, `UV_VERSION`), as the python-build-standalone
